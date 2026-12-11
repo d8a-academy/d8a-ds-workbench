@@ -1,0 +1,13 @@
+name: check
+on: [push, pull_request]
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v3
+      - run: uv sync
+      - run: make data SECTOR=${{ vars.SECTOR || 'app' }}
+      - run: make check SECTOR=${{ vars.SECTOR || 'app' }}
+      - name: tests (when the project has some)
+        run: uv run pytest -q || [ $? -eq 5 ]
